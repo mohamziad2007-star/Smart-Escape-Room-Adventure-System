@@ -2,6 +2,7 @@ package model;
 import exceptions.InvalidUserDataException;
 import enums.Role;
 //Parent to Admin and Staff
+
 public abstract class User {
     private final String id;
     private final String username;
