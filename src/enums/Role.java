@@ -1,5 +1,5 @@
 package enums;
 
 public enum Role {
-   ADMIN, STAFF, PLAYER ,MONA
+   ADMIN, STAFF, PLAYER
 }
