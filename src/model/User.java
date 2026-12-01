@@ -1,7 +1,7 @@
 package model;
 import exceptions.InvalidUserDataException;
 import enums.Role;
-//Parent to Admin and Staff
+
 public abstract class User {
     private final String id;
     private final String username;
@@ -37,13 +37,14 @@ public abstract class User {
             }
             setPassword(finalPassword);
         }
+    public boolean isFieldEmpty(String fieldData){
+        return fieldData == null || fieldData.trim().isEmpty();
+    }
+
         public void updateProfile(String fullName, String email, String phone){
             setFullname(fullName);
             setEmail(email);
             setPhone(phone);
-        }
-        public boolean isFieldEmpty(String fieldData){
-            return fieldData == null || fieldData.trim().isEmpty();
         }
 
         public String getId(){
@@ -87,12 +88,10 @@ public abstract class User {
               this.email = null;
               return;
             }
-
             //ana ba check el the shape {something@something.com}
-
             String trimmed = email.trim();
             if(!trimmed.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")){
-                throw new InvalidUserDataException("Invalid email "+ trimmed);
+                throw new InvalidUserDataException("Invalid email: "+ trimmed);
             }
             this.email = trimmed;
         }
