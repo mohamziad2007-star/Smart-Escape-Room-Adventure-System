@@ -2,7 +2,7 @@ package model;
 import enums.Role;
 
 
-public class Staff extends User{
+public class Staff extends User {
     private String assignedRoomId;
 
     public Staff(String id, String username, String password,
@@ -20,8 +20,10 @@ public class Staff extends User{
     public boolean checkPassword(String attempt) {
         return super.checkPassword(attempt);
     }
+
     @Override
     public Role getRole() {
+
         return Role.STAFF;
     }
 

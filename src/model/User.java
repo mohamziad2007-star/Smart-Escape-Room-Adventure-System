@@ -42,7 +42,7 @@ public abstract class User {
             setEmail(email);
             setPhone(phone);
         }
-        private boolean isFieldEmpty(String fieldData){
+        public boolean isFieldEmpty(String fieldData){
             return fieldData == null || fieldData.trim().isEmpty();
         }
 

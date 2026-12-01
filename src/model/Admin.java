@@ -17,14 +17,8 @@ public class Admin extends User{
 
     @Override
     public Role getRole() {
+
         return Role.ADMIN;
     }
 
-    public boolean isSuperAdmin() {
-        return superAdmin;
-    }
-
-    public void setSuperAdmin(boolean superAdmin) {
-        this.superAdmin = superAdmin;
-    }
 }
