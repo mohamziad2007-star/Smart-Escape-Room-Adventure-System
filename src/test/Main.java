@@ -18,7 +18,7 @@ public class Main {
         String fullName = "";
         String email = "";
         String phone = "";
-        boolean superAdmin;
+        boolean superAdmin = false;
 
         //Input system
 
@@ -35,14 +35,13 @@ public class Main {
         email = input.nextLine();
         System.out.println("Enter phone : ");
         phone = input.nextLine();
-
-
+        System.out.println("Are you a super user : (True or false) : ");
+        superAdmin = input.nextBoolean();
         //Super admin object
 
-        User admin = new Admin(id, userName, password, fullName, email, phone, true);
+        User admin = new Admin(id, userName, password, fullName, email, phone, superAdmin);
+        Admin super_admin = new Admin(id ,userName, password, fullName, email, phone, superAdmin);
 
-        System.out.println(admin.getUsername());
-        System.out.println(admin.getId());
 
     }
 }

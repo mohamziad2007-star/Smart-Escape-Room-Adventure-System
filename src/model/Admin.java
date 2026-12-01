@@ -14,6 +14,7 @@ public class Admin extends User{
         super(id, username, password, fullName, email, phone);
         this.superAdmin = superAdmin;
     }
+
         public boolean isSuperAdmin(boolean superAdmin){
         return superAdmin;
         }
