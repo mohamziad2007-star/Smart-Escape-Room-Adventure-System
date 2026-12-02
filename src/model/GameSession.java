@@ -30,7 +30,7 @@ public class GameSession {
 
     public GameSession(String session_id , int maxDurationMinutes, SessionStatus status, int hintsUsed, int score)
     {
-        this(session_id, maxDurationMinutes, status, hintsUsed, score, null);
+        this(session_id, maxDurationMinutes, SessionStatus.BOOKED, 0, 0, null);
     }
 
     public void start()
