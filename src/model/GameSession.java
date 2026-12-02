@@ -1,24 +1,37 @@
 package model;
-//Gamesession
 import enums.PuzzleStatus ;
 import enums.SessionStatus ;
-import enums.PuzzleStatus;
 import java.time.Duration ;
 import java.time.LocalDateTime ;
-import java.util.ArrayList ;
 import java.util.List ;
+import java.util.ArrayList ;
 
 public class GameSession {
     private String session_id;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
-    private int maxDurationMinautes;
+    private int maxDurationMinutes;
     private SessionStatus status;
     private int hintsUsed;
     private int score;
+    //Puzzle progress data
+    List <PuzzleProgress> progressList;
 
-    private List <PuzzleProgress> ;
-    progressList = new ArrayList <> ();
+
+    public GameSession(String session_id , int maxDurationMinutes, SessionStatus status, int hintsUsed, int score, List<PuzzleProgress> progressList)
+    {
+
+        this.session_id=session_id;
+        this.maxDurationMinutes=maxDurationMinutes;
+        this.status=SessionStatus.BOOKED;
+        this.hintsUsed = 0;
+        this.score = 0 ;
+    }
+
+    public GameSession(String session_id , int maxDurationMinutes, SessionStatus status, int hintsUsed, int score)
+    {
+        this(session_id, maxDurationMinutes, status, hintsUsed, score, null);
+    }
 
     public void start()
     {
@@ -27,22 +40,14 @@ public class GameSession {
         status=SessionStatus.ACTIVE;
     }
 
-    public GameSession(String session_id , int maxDurationMinautes)
-    {
-        this.session_id=session_id;
-        this.maxDurationMinautes=maxDurationMinautes;
-        this.status=SessionStatus.BOOKED;
-        this.hintsUsed = 0;
-        this.score = 0 ;
-    }
     public long getRemainingSeconds()
     {
         if(startTime==null) {
-            return maxDurationMinautes * 60L;
+            return maxDurationMinutes * 60L;
 
         }
 
-        LocalDateTime deadline=startTime.plusMinutes(maxDurationMinautes);
+        LocalDateTime deadline=startTime.plusMinutes(maxDurationMinutes);
         long seconds= Duration.between(LocalDateTime.now(),deadline).getSeconds();
 
         return Math.max(0,seconds);
@@ -66,7 +71,7 @@ public class GameSession {
 
         for(PuzzleProgress p : progressList)
         {
-            if (p.status() == PuzzleStatus.SOLVES)
+            if (p.status() == PuzzleStatus.SOLVED)
             {
                 count++;
             }
@@ -74,10 +79,44 @@ public class GameSession {
         return count;
     }
 
+
+    //Get functions :
+
     public void setScore(int score)
     {
         this.score=score;
     }
 
+    public int getHintsUsed() {
+        return hintsUsed;
+    }
+
+    public int getMaxDurationMinutes() {
+        return maxDurationMinutes;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public List<PuzzleProgress> getProgressList() {
+        return progressList;
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public SessionStatus getStatus() {
+        return status;
+    }
+
+    public String getSession_id() {
+        return session_id;
+    }
 
 }
