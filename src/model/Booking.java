@@ -16,6 +16,7 @@ public class Booking {
         status = BookingStatus.CONFIRMED;
     }
 
+
     private static void validateTimes(LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null) {
             throw new IllegalArgumentException("Start and end time are required!");
