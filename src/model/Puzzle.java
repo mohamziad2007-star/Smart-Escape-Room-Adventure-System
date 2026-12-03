@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Puzzle {
-    private String puzzleId ;
+    private final String puzzleId ;
     private String title ;
     private String prompt ;
     private Difficulty difficulty ;
     private String solution ;
-    private int sequenceNumber ;
+    private final int sequenceNumber ;
     private final List<Clue> clues = new ArrayList<>();
 
     public Puzzle(String puzzleId,String title,String prompt,Difficulty difficulty,String solution,int sequenceNumber){
@@ -76,5 +76,6 @@ public class Puzzle {
     public List<Clue> getClues() {
         return clues;
     }
+
 
 }
