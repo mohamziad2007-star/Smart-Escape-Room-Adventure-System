@@ -15,7 +15,6 @@ public class GameSession {
     private int hintsUsed;
     private int score;
     //Puzzle progress data
-    //
     List <PuzzleProgress> progressList;
 
 
