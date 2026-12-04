@@ -79,6 +79,24 @@ public class GameSession {
         return count;
     }
 
+    public void escape()
+    {
+        endTime=LocalDateTime.now();
+        status=SessionStatus.ESCAPED;
+    }
+
+    public void timeOut()
+    {
+        endTime=LocalDateTime.now();
+        status=SessionStatus.TIMED_OUT;
+    }
+
+    public void abandoned()
+    {
+        endTime=LocalDateTime.now();
+        status=SessionStatus.ABANDONED;
+    }
+
 
     //Get functions :
 
