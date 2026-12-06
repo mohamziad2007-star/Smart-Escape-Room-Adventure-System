@@ -2,9 +2,10 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 import enums.Difficulty;
+import exceptions.InvalidUserDataException;
 
 public class Room {
-    private String roomId;
+    private final String roomId;
     private String name;
     private String theme;
     private Difficulty difficulty;
@@ -15,33 +16,28 @@ public class Room {
     private ArrayList<Puzzle> puzzles;
 
     public Room( String roomId,  String name,  String theme, Difficulty difficulty,  int durationMinutes,  int minTeamSize, int maxTeamSize,  double basePrice ){
-        this.roomId = roomId;
-        this.name =name;
-        this.theme =theme;
-        this.difficulty =difficulty;
-        this.durationMinutes =durationMinutes;
-        this.minTeamSize =minTeamSize;
-        this.maxTeamSize=maxTeamSize;
-        this.basePrice =basePrice;
+        this.roomId = requireText(roomId, "room id");
+        setName(name);
+        setTheme(theme);
+        setDifficulty(difficulty);
+        setTeamSizeRange(maxTeamSize, minTeamSize);
+        setDurationMinutes(durationMinutes);
+        setBasePrice(basePrice);
         puzzles = new ArrayList<>();
     }
 
-    public void addPuzzle(Puzzle p){
-        if (p!=null){
-            puzzles.add(p);
-            System.out.println("Puzzle added");
-        }
-        else{
-            System.out.println("Puzzle not found");
-        }
+
+    public void addPuzzle(Puzzle p) {
+        if (p == null) throw new InvalidUserDataException("Puzzle must not be null");  // (3)
+        puzzles.add(p);
     }
 
     public void removePuzzle(Puzzle p){
-        if (puzzles.remove(p)){
-            System.out.println("puzzle removed");
+        if (!puzzles.remove(p)){
+            throw new InvalidUserDataException("puzzle " + p.getId() + "Is not in room " + roomId);
         }
         else{
-            System.out.println("Puzzle not found");
+
         }
     }
 
@@ -55,16 +51,66 @@ public class Room {
 
     public double calculatePrice(int teamSize){
         if (!isValidTeamSize(teamSize)){
-            return 0;
+           throw new InvalidUserDataException("Team size" + teamSize + "outside range");
         }
         else {
             return basePrice * teamSize ;
         }
     }
 
-    public String getRoomId(){
-        return roomId;
+
+    public void setName(String name) {
+        this.name = requireText(name, "room name");
     }
+
+    public void setTheme(String theme) {
+        this.theme = requireText(theme, "room theme");
+    }
+
+    public void setDifficulty(Difficulty difficulty) {
+        if(difficulty == null){
+            throw new InvalidUserDataException("Room difficulty cannot be null !");
+        }
+
+        this.difficulty = difficulty;
+    }
+
+    public void setDurationMinutes(int minutes) {
+        if(minutes <= 0){
+            throw new InvalidUserDataException("Time can't be negative !");
+        }
+
+        this.durationMinutes = minutes;
+
+    }
+
+    public void setTeamSizeRange(int maxTeamSize, int minTeamSize){
+        if(maxTeamSize <= minTeamSize){
+            throw new InvalidUserDataException("maximum size can't be less than minimum");
+        }
+        if(minTeamSize < 1){
+            throw new InvalidUserDataException("minimum team size can't be less than 1 !");
+        }
+
+        this.maxTeamSize=  maxTeamSize;
+        this.minTeamSize=  minTeamSize;
+    }
+
+    public void setBasePrice(double basePrice) {
+        if(basePrice < 0){
+            throw new InvalidUserDataException("Base price can't be less than zero !");
+        }
+        this.basePrice = basePrice;
+    }
+
+    private static String requireText(String input, String fieldName){
+        if(input == null || input.trim().isEmpty()){
+            throw new InvalidUserDataException(fieldName + "Field value can't be empty !");
+        }
+        return input.trim();
+    }
+
+    public String getRoomId(){return roomId;}
     public String getName(){
         return name;
     }
@@ -79,7 +125,7 @@ public class Room {
     }
     public int getMinTeamSize(){
         return minTeamSize;
-    };
+    }
     public int getMaxTeamSize(){
         return maxTeamSize;
     }

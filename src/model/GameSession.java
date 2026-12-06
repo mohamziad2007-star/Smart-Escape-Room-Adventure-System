@@ -64,7 +64,7 @@ public class GameSession {
     {
         hintsUsed++;
     }
-
+    /**
     public int getPuzzlesSolved()
     {
         int count = 0 ;
@@ -97,7 +97,7 @@ public class GameSession {
         status=SessionStatus.ABANDONED;
     }
 
-
+*/
     //Get functions :
 
     public void setScore(int score)
