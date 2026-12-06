@@ -62,6 +62,7 @@ public class Room {
         }
     }
 
+
     public void setName(String name) {
         this.name = requireText(name, "room name");
     }
