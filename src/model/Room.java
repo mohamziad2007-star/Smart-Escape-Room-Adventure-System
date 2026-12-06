@@ -26,14 +26,10 @@ public class Room {
         puzzles = new ArrayList<>();
     }
 
-    public void addPuzzle(Puzzle p){
-        if (p!=null){
 
-            puzzles.add(p);
-        }
-        else{
-            throw new InvalidUserDataException("Puzzle added");
-        }
+    public void addPuzzle(Puzzle p) {
+        if (p == null) throw new InvalidUserDataException("Puzzle must not be null");  // (3)
+        puzzles.add(p);
     }
 
     public void removePuzzle(Puzzle p){
