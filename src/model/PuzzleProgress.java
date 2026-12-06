@@ -63,7 +63,6 @@ public class PuzzleProgress {
         return puzzle;
     }
 
-
 }
 
 
