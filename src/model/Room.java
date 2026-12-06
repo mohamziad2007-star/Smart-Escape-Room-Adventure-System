@@ -45,9 +45,9 @@ public class Room {
         }
     }
 
-//    public List<Puzzle> getOrderedPuzzle(){
-//
-//    }
+    public List<Puzzle> getOrderedPuzzle(){
+        return new ArrayList<>(puzzles);
+    }
 
     public boolean isValidTeamSize(int size){
         return (size >= minTeamSize && size <=maxTeamSize );
