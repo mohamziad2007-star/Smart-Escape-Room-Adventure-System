@@ -1,5 +1,6 @@
 package model;
 import exceptions.InvalidUserDataException;
+import java.util.Collections;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -7,15 +8,26 @@ public class Team{
     private String teamId;
     private String teamName;
     private final int maxTeamSize;
-    List<Player> players = new ArrayList<>();
+    private final List<Player> players = new ArrayList<>();
     private Player captain;
 
     public Team(String teamId, String teamName, int maxTeamSize, Player captain,List<Player> players){
+        if(maxTeamSize < 1){
+            throw new InvalidUserDataException("Max team size must be at least 1");
+        }
         this.maxTeamSize = maxTeamSize;
         setTeamId(teamId);
         setTeamName(teamName);
-        if(players != null){
+        if(captain != null){
             addPlayer(captain);
+            this.captain = captain;
+        }
+        if(players != null){
+            for(Player player : players){
+                if(player == null || !this.players.contains(player)){
+                    addPlayer(player);
+                }
+            }
         }
     }
 
@@ -24,10 +36,10 @@ public class Team{
     }
 
     public void setTeamId(String teamId) {
-        if(teamId == null || Team.this.teamId.trim().isEmpty()){
+        if(teamId == null || teamId.trim().isEmpty()){
             throw new InvalidUserDataException("Please set a team ID");
         }
-        this.teamId = teamId;
+        this.teamId = teamId.trim();
     }
 
     public void setTeamName(String teamName) {
@@ -42,13 +54,16 @@ public class Team{
         if(player == null){
             throw new InvalidUserDataException("Player can't be nothing !");
         }
+        if(players.contains(player)){
+            throw new InvalidUserDataException("Player is already on the team !");
+        }
         if(isFull()){
             throw new InvalidUserDataException("Can't add player if team is full");
         }
         players.add(player);
 
         //Adds first as captain
-        if(players.contains(player)){
+        if(captain == null){
             captain = player;
         }
     }
@@ -56,12 +71,12 @@ public class Team{
 
 
     public void removePlayer(Player currentPlayer){
-        if(!players.remove(currentPlayer)){
+        if(currentPlayer == null || !players.remove(currentPlayer)){
             throw new InvalidUserDataException("Player doesn't exist on the team !");
         }
 
         if(currentPlayer.equals(captain)){
-            captain = players.isEmpty() ? null : players.getFirst();
+            captain = players.isEmpty() ? null : players.get(0);
         }
 
     }
@@ -78,7 +93,7 @@ public class Team{
     }
 
     public List<Player> getPlayers() {
-        return players;
+        return Collections.unmodifiableList(players);
     }
 
     public Player getCaptain() {

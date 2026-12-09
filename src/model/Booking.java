@@ -10,15 +10,14 @@ public class Booking {
     private BookingStatus status;
 
     public Booking(String bookingId, LocalDateTime startTime, LocalDateTime endTime, BookingStatus status) {
-        validateTimes(startTime, endTime);
         if(bookingId == null || bookingId.trim().isBlank()){
             throw new InvalidUserDataException("Booking id is empty");
         }
         validateTimes(startTime, endTime);
-        this.bookingId = bookingId;
+        this.bookingId = bookingId.trim();
         this.startTime = startTime;
         this.endTime = endTime;
-        this.status = BookingStatus.CONFIRMED;
+        this.status = status != null ? status : BookingStatus.CONFIRMED;
     }
 
 
@@ -31,7 +30,9 @@ public class Booking {
         }
     }
     public boolean OverlapsWith(Booking other){
-
+        if(other == null){
+            return false;
+        }
         if(this.status == BookingStatus.CANCELLED || other.status == BookingStatus.CANCELLED){
             return false;
         }

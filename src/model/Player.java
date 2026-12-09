@@ -2,6 +2,7 @@ package model;
 import enums.Role;
 import exceptions.InvalidUserDataException;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -23,16 +24,17 @@ public class Player extends User{
 
 
     public List<String> getSessionHistory(){
-        return sessionHistory;
+        return Collections.unmodifiableList(sessionHistory);
     }
 
     public void addSessionToHistory(String sessionId){
         if(isFieldEmpty(sessionId)){
             throw new InvalidUserDataException("Session Id is blank !");
-       }
+        }
 
-        if(!sessionHistory.contains(sessionId)){
-            sessionHistory.add(sessionId);
+        String trimmedId = sessionId.trim();
+        if(!sessionHistory.contains(trimmedId)){
+            sessionHistory.add(trimmedId);
         }
 
     }

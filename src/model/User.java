@@ -19,13 +19,18 @@ public abstract class User {
         setFullname(fullName);
         setEmail(email);
         setPhone(phone);
+        this.role = getRole();
     }
 
     public abstract Role getRole();
 
 
     public boolean hasRole(){
-        return getRole() == role;
+        return getRole() != null && getRole() == role;
+    }
+
+    public boolean hasRole(Role targetRole){
+        return targetRole != null && getRole() == targetRole;
     }
 
     public boolean checkPassword(String attempt){
@@ -80,7 +85,7 @@ public abstract class User {
             if(isFieldEmpty(fullName)){
                 throw new InvalidUserDataException("Fullname field is empty !");
             }
-            this.fullName = fullName;
+            this.fullName = fullName.trim();
         }
 
         private void setEmail(String email){
@@ -97,16 +102,15 @@ public abstract class User {
         }
 
         private void setPhone(String phone){
-        if(isFieldEmpty(phone)){
-            throw new InvalidUserDataException("Phone field is empty!");
+            if(isFieldEmpty(phone)){
+                throw new InvalidUserDataException("Phone field is empty!");
+            }
+            this.phone = phone.trim();
         }
-            this.phone = phone;
 
-        }
-
-    private String requireText(String text, String message){
+    private String requireText(String text, String fieldName){
         if(isFieldEmpty(text)){
-            throw new InvalidUserDataException("Must not be blank");
+            throw new InvalidUserDataException(fieldName + " must not be blank");
         }
         return text.trim();
     }

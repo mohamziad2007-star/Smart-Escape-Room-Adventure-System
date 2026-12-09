@@ -1,63 +1,87 @@
 package model;
 import enums.PuzzleStatus ;
 import enums.SessionStatus ;
+import exceptions.InvalidUserDataException;
 import java.time.Duration ;
 import java.time.LocalDateTime ;
+import java.util.Collections;
 import java.util.List ;
 import java.util.ArrayList ;
 
 public class GameSession {
-    private String session_id;
+    private final String session_id;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
-    private int maxDurationMinutes;
+    private final int maxDurationMinutes;
     private SessionStatus status;
     private int hintsUsed;
     private int score;
     //Puzzle progress data
-    List <PuzzleProgress> progressList;
+    private final List<PuzzleProgress> progressList;
 
 
     public GameSession(String session_id , int maxDurationMinutes, SessionStatus status, int hintsUsed, int score, List<PuzzleProgress> progressList)
     {
+        if(session_id == null || session_id.trim().isEmpty()) {
+            throw new InvalidUserDataException("Session id must not be blank");
+        }
+        if(maxDurationMinutes <= 0) {
+            throw new InvalidUserDataException("Max duration minutes must be positive");
+        }
+        if(hintsUsed < 0) {
+            throw new InvalidUserDataException("Hints used cannot be negative");
+        }
 
-        this.session_id=session_id;
-        this.maxDurationMinutes=maxDurationMinutes;
-        this.status=SessionStatus.BOOKED;
-        this.hintsUsed = 0;
-        this.score = 0 ;
+        this.session_id = session_id.trim();
+        this.maxDurationMinutes = maxDurationMinutes;
+        this.status = status != null ? status : SessionStatus.BOOKED;
+        this.hintsUsed = hintsUsed;
+        this.score = score;
+        this.progressList = progressList == null ? new ArrayList<>() : new ArrayList<>(progressList);
     }
 
     public GameSession(String session_id , int maxDurationMinutes, SessionStatus status, int hintsUsed, int score)
     {
-        this(session_id, maxDurationMinutes, SessionStatus.BOOKED, 0, 0, null);
+        this(session_id, maxDurationMinutes, status, hintsUsed, score, null);
     }
 
     public void start()
     {
-        startTime=LocalDateTime.now();
-
-        status=SessionStatus.ACTIVE;
+        if(status != SessionStatus.BOOKED) {
+            throw new InvalidUserDataException("Session can only start from BOOKED status");
+        }
+        startTime = LocalDateTime.now();
+        status = SessionStatus.ACTIVE;
     }
 
     public long getRemainingSeconds()
     {
-        if(startTime==null) {
+        if(startTime == null) {
             return maxDurationMinutes * 60L;
-
         }
 
-        LocalDateTime deadline=startTime.plusMinutes(maxDurationMinutes);
-        long seconds= Duration.between(LocalDateTime.now(),deadline).getSeconds();
+        LocalDateTime deadline = startTime.plusMinutes(maxDurationMinutes);
+        LocalDateTime referenceTime = endTime != null ? endTime : LocalDateTime.now();
+        long seconds = Duration.between(referenceTime, deadline).getSeconds();
 
-        return Math.max(0,seconds);
+        return Math.max(0, seconds);
     }
 
     public void finish(SessionStatus outcome)
     {
-        endTime=LocalDateTime.now();
-        status = outcome ;
+        if(outcome == null) {
+            throw new InvalidUserDataException("Outcome must not be null");
+        }
+        endTime = LocalDateTime.now();
+        status = outcome;
+    }
 
+    public void addProgress(PuzzleProgress progress)
+    {
+        if(progress == null) {
+            throw new InvalidUserDataException("Puzzle progress must not be null");
+        }
+        progressList.add(progress);
     }
 
     public void recordHint()
@@ -118,7 +142,7 @@ public class GameSession {
     }
 
     public List<PuzzleProgress> getProgressList() {
-        return progressList;
+        return Collections.unmodifiableList(progressList);
     }
 
     public LocalDateTime getEndTime() {

@@ -4,6 +4,8 @@ import enums.Difficulty;
 import exceptions.InvalidUserDataException;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class Puzzle {
@@ -31,7 +33,7 @@ public class Puzzle {
         this.title = title;
         this.prompt = prompt;
         this.difficulty = difficulty;
-        this.solution =solution;
+        this.solution =solution; 
         this.sequenceNumber = sequenceNumber;
     }
 
@@ -46,6 +48,7 @@ public class Puzzle {
     public void addClue(Clue c){
         if(c!=null){
             this.clues.add(c);
+            this.clues.sort(Comparator.comparingInt(Clue::getOrder));
         }
     }
     public Clue getClueAt(int index){
@@ -74,7 +77,7 @@ public class Puzzle {
         return sequenceNumber;
     }
     public List<Clue> getClues() {
-        return clues;
+        return Collections.unmodifiableList(clues);
     }
 
 }

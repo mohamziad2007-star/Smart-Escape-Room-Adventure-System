@@ -22,25 +22,27 @@ public class Main {
 
         //Input system
 
-        Scanner input = new Scanner(System.in);
-        System.out.println("Enter id : ");
-        id = input.nextLine();
-        System.out.println("Enter userName : ");
-        userName = input.nextLine();
-        System.out.println("Enter password : ");
-        password = input.nextLine();
-        System.out.println("Enter fullname : ");
-        fullName = input.nextLine();
-        System.out.println("Enter email : ");
-        email = input.nextLine();
-        System.out.println("Enter phone : ");
-        phone = input.nextLine();
-        System.out.println("Are you a super user : (True or false) : ");
-        superAdmin = input.nextBoolean();
-        //Super admin object
+        try (Scanner input = new Scanner(System.in)) {
+            System.out.println("Enter id : ");
+            id = input.nextLine();
+            System.out.println("Enter userName : ");
+            userName = input.nextLine();
+            System.out.println("Enter password : ");
+            password = input.nextLine();
+            System.out.println("Enter fullname : ");
+            fullName = input.nextLine();
+            System.out.println("Enter email : ");
+            email = input.nextLine();
+            System.out.println("Enter phone : ");
+            phone = input.nextLine();
+            System.out.println("Are you a super user : (True or false) : ");
+            superAdmin = Boolean.parseBoolean(input.nextLine().trim());
 
-        User admin = new Admin(id, userName, password, fullName, email, phone, superAdmin);
-        Admin super_admin = new Admin(id ,userName, password, fullName, email, phone, superAdmin);
+            Admin admin = new Admin(id, userName, password, fullName, email, phone, superAdmin);
+            System.out.println("Created admin: " + admin.getUsername() + " (superAdmin=" + admin.isSuperAdmin() + ")");
+        } catch (InvalidUserDataException e) {
+            System.err.println("Invalid user data: " + e.getMessage());
+        }
 
 
     }

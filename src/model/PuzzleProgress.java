@@ -1,5 +1,6 @@
 package model;
 import enums.PuzzleStatus;
+import exceptions.InvalidUserDataException;
 
 import java.time.LocalDateTime;
 
@@ -12,7 +13,7 @@ public class PuzzleProgress {
 
     public PuzzleProgress(Puzzle puzzle){
         if(puzzle==null){
-            throw new IllegalArgumentException("are u crazy!!! puzzle is null;dog");
+            throw new InvalidUserDataException("Puzzle must not be null");
         }
         this.status= PuzzleStatus.LOCKED;
         this.puzzle=puzzle;

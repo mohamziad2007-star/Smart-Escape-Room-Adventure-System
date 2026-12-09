@@ -1,5 +1,6 @@
 package model;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import enums.Difficulty;
 import exceptions.InvalidUserDataException;
@@ -33,16 +34,18 @@ public class Room {
     }
 
     public void removePuzzle(Puzzle p){
-        if (!puzzles.remove(p)){
-            throw new InvalidUserDataException("puzzle " + p.getId() + "Is not in room " + roomId);
+        if (p == null) {
+            throw new InvalidUserDataException("Puzzle must not be null");
         }
-        else{
-
+        if (!puzzles.remove(p)){
+            throw new InvalidUserDataException("Puzzle " + p.getPuzzleId() + " is not in room " + roomId);
         }
     }
 
     public List<Puzzle> getOrderedPuzzle(){
-        return new ArrayList<>(puzzles);
+        List<Puzzle> ordered = new ArrayList<>(puzzles);
+        ordered.sort(Comparator.comparingInt(Puzzle::getSequenceNumber));
+        return ordered;
     }
 
     public boolean isValidTeamSize(int size){
@@ -85,15 +88,15 @@ public class Room {
     }
 
     public void setTeamSizeRange(int maxTeamSize, int minTeamSize){
-        if(maxTeamSize <= minTeamSize){
-            throw new InvalidUserDataException("maximum size can't be less than minimum");
-        }
         if(minTeamSize < 1){
             throw new InvalidUserDataException("minimum team size can't be less than 1 !");
         }
+        if(maxTeamSize < minTeamSize){
+            throw new InvalidUserDataException("maximum size can't be less than minimum");
+        }
 
-        this.maxTeamSize=  maxTeamSize;
-        this.minTeamSize=  minTeamSize;
+        this.maxTeamSize = maxTeamSize;
+        this.minTeamSize = minTeamSize;
     }
 
     public void setBasePrice(double basePrice) {
