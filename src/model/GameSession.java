@@ -1,4 +1,5 @@
 package model;
+import model.PuzzleProgress;
 import enums.PuzzleStatus ;
 import enums.SessionStatus ;
 import exceptions.InvalidUserDataException;
@@ -13,7 +14,7 @@ public class GameSession {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private final int maxDurationMinutes;
-    private SessionStatus status;
+    private SessionStatus sessionStatus;
     private int hintsUsed;
     private int score;
     //Puzzle progress data
@@ -34,7 +35,7 @@ public class GameSession {
 
         this.session_id = session_id.trim();
         this.maxDurationMinutes = maxDurationMinutes;
-        this.status = status != null ? status : SessionStatus.BOOKED;
+        this.sessionStatus = status != null ? status : SessionStatus.BOOKED;
         this.hintsUsed = hintsUsed;
         this.score = score;
         this.progressList = progressList == null ? new ArrayList<>() : new ArrayList<>(progressList);
@@ -47,11 +48,11 @@ public class GameSession {
 
     public void start()
     {
-        if(status != SessionStatus.BOOKED) {
+        if(sessionStatus != SessionStatus.BOOKED) {
             throw new InvalidUserDataException("Session can only start from BOOKED status");
         }
         startTime = LocalDateTime.now();
-        status = SessionStatus.ACTIVE;
+        sessionStatus = SessionStatus.ACTIVE;
     }
 
     public long getRemainingSeconds()
@@ -73,7 +74,7 @@ public class GameSession {
             throw new InvalidUserDataException("Outcome must not be null");
         }
         endTime = LocalDateTime.now();
-        status = outcome;
+        sessionStatus = outcome;
     }
 
     public void addProgress(PuzzleProgress progress)
@@ -88,14 +89,14 @@ public class GameSession {
     {
         hintsUsed++;
     }
-    /**
+
     public int getPuzzlesSolved()
     {
         int count = 0 ;
 
         for(PuzzleProgress p : progressList)
         {
-            if (p.status() == PuzzleStatus.SOLVED)
+            if (p.getStatus() == PuzzleStatus.SOLVED)
             {
                 count++;
             }
@@ -106,22 +107,22 @@ public class GameSession {
     public void escape()
     {
         endTime=LocalDateTime.now();
-        status=SessionStatus.ESCAPED;
+        sessionStatus=SessionStatus.ESCAPED;
     }
 
     public void timeOut()
     {
         endTime=LocalDateTime.now();
-        status=SessionStatus.TIMED_OUT;
+        sessionStatus=SessionStatus.TIMED_OUT;
     }
 
     public void abandoned()
     {
         endTime=LocalDateTime.now();
-        status=SessionStatus.ABANDONED;
+        sessionStatus=SessionStatus.ABANDONED;
     }
 
-*/
+
     //Get functions :
 
     public void setScore(int score)
@@ -154,7 +155,7 @@ public class GameSession {
     }
 
     public SessionStatus getStatus() {
-        return status;
+        return sessionStatus;
     }
 
     public String getSession_id() {

@@ -6,9 +6,9 @@ import java.time.LocalDateTime;
 
 public class PuzzleProgress {
     private  PuzzleStatus status;
-    private int hintsUesdher;
+    private int hintsUsedHere;
     private int attempts;
-    private LocalDateTime solvedat;
+    private LocalDateTime solvedAt;
     private final Puzzle puzzle;
 
     public PuzzleProgress(Puzzle puzzle){
@@ -17,9 +17,9 @@ public class PuzzleProgress {
         }
         this.status= PuzzleStatus.LOCKED;
         this.puzzle=puzzle;
-        this.hintsUesdher=0;
+        this.hintsUsedHere=0;
         this.attempts=0;
-        this.solvedat=null;
+        this.solvedAt=null;
     }
 
 
@@ -31,39 +31,42 @@ public class PuzzleProgress {
     public void markSolved(){
         if(this.status==PuzzleStatus.UNLOCKED){
             this.status=PuzzleStatus.SOLVED;
-            this.solvedat=LocalDateTime.now();
+            this.solvedAt=LocalDateTime.now();
         }
     }
     public Clue usehint(){
         if(this.status==PuzzleStatus.UNLOCKED){
-            Clue clue=this.puzzle.getClueAt(this.hintsUesdher);
+            Clue clue=this.puzzle.getClueAt(this.hintsUsedHere);
             if(clue !=null){
-            this.hintsUesdher++;
+            this.hintsUsedHere++;
             }
             return clue;
         }
         return null;
     }
 
-    public int increattempts(){
+    public int increaseAttempts(){
        return ++attempts;
     }
     public PuzzleStatus getstatus(){
         return status;
     }
-    public int getHintsUesdher(){
-        return hintsUesdher;
+    public int getHintsUsedHere(){
+        return hintsUsedHere;
     }
     public int getAttempts() {
         return attempts;
     }
-    public LocalDateTime getSolvedat(){
-        return solvedat;
+    public LocalDateTime getSolvedAt(){
+        return solvedAt;
     }
     public Puzzle getPuzzle(){
         return puzzle;
     }
 
+    public PuzzleStatus getStatus() {
+        return status;
+    }
 }
 
 
