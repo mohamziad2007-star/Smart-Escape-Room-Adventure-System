@@ -5,6 +5,7 @@ import model.Admin;
 import model.Player;
 import model.Staff;
 import model.User;
+import storage.UserJsonStorage;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,9 +13,19 @@ import java.util.Map;
 
 public class AuthService {
     private final Map<String, User> usersByUsername = new LinkedHashMap<>();
+    private final UserJsonStorage userJsonStorage;
+    private User currentUser;
     private int nextPlayerNumber = 100;
 
     public AuthService() {
+        this(new UserJsonStorage());
+    }
+
+    public AuthService(UserJsonStorage userJsonStorage) {
+        if (userJsonStorage == null) {
+            throw new InvalidUserDataException("UserJsonStorage must not be null.");
+        }
+        this.userJsonStorage = userJsonStorage;
         seedDemoUsers();
     }
 
@@ -71,7 +82,36 @@ public class AuthService {
         if (user == null || !user.checkPassword(password)) {
             throw new InvalidUserDataException("Invalid username or password.");
         }
+        this.currentUser = user;
+        userJsonStorage.saveSignedInUser(user);
         return user;
+    }
+
+    public User getCurrentUser() {
+        return currentUser;
+    }
+
+    public UserJsonStorage getUserJsonStorage() {
+        return userJsonStorage;
+    }
+
+    public void saveCurrentUserToJson() {
+        if (currentUser == null) {
+            throw new InvalidUserDataException("No user is currently signed in.");
+        }
+        userJsonStorage.saveUser(currentUser);
+    }
+
+    public User reloadCurrentUserFromJson() {
+        if (currentUser == null) {
+            throw new InvalidUserDataException("No user is currently signed in.");
+        }
+        userJsonStorage.applyJsonToUser(currentUser);
+        return currentUser;
+    }
+
+    public void logout() {
+        this.currentUser = null;
     }
 
     private static String normalizeUsername(String username) {

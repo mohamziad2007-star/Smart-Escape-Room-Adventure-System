@@ -38,6 +38,21 @@ public class Player extends User{
         }
 
     }
+
+    public void setSessionHistory(List<String> sessionHistory){
+        List<String> updated = new ArrayList<>();
+        if(sessionHistory != null){
+            for(String sessionId : sessionHistory){
+                if(!isFieldEmpty(sessionId)){
+                    String trimmedId = sessionId.trim();
+                    if(!updated.contains(trimmedId)){
+                        updated.add(trimmedId);
+                    }
+                }
+            }
+        }
+        this.sessionHistory = updated;
+    }
     @Override
     public Role getRole(){
         return Role.PLAYER;

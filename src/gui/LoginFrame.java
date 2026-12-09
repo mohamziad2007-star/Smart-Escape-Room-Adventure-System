@@ -10,7 +10,6 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
 
-
 public class LoginFrame extends JFrame {
     private static final String CARD_LOGIN = "LOGIN";
     private static final String CARD_WELCOME = "WELCOME";
@@ -39,6 +38,15 @@ public class LoginFrame extends JFrame {
     private JLabel welcomeNameLabel;
     private JLabel welcomeRoleLabel;
     private JLabel welcomeDetailsLabel;
+    private JTextField profileFullNameField;
+    private JTextField profileEmailField;
+    private JTextField profilePhoneField;
+    private JLabel roleExtraFieldLabel;
+    private JTextField roleExtraTextField;
+    private JCheckBox superAdminCheckBox;
+    private JLabel welcomeStatusLabel;
+    private JTextArea jsonPreviewArea;
+    private User activeUser;
 
     public LoginFrame(AuthService authService) {
         super("Smart Escape Room - Sign In");
@@ -48,8 +56,8 @@ public class LoginFrame extends JFrame {
 
     private void initWindow() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(520, 640));
-        setSize(580, 700);
+        setMinimumSize(new Dimension(560, 700));
+        setSize(620, 780);
         setLocationRelativeTo(null);
 
         rootCards.setBackground(BG_DARK);
@@ -71,8 +79,7 @@ public class LoginFrame extends JFrame {
         card.setBackground(CARD_BG);
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_COLOR, 1),
-                BorderFactory.createEmptyBorder(28, 32, 28, 32)
-        ));
+                BorderFactory.createEmptyBorder(28, 32, 28, 32)));
         Dimension fixedWidth = new Dimension(360, 0);
         Box.Filler widthStrut = new Box.Filler(fixedWidth, fixedWidth, fixedWidth);
         widthStrut.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -137,7 +144,7 @@ public class LoginFrame extends JFrame {
         card.add(Box.createVerticalStrut(10));
         card.add(registerButton);
         card.add(Box.createVerticalStrut(20));
-       card.add(buildDemoAccountsPanel());
+        card.add(buildDemoAccountsPanel());
 
         wrapper.add(card);
         return wrapper;
@@ -150,8 +157,7 @@ public class LoginFrame extends JFrame {
         panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 76));
         panel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_COLOR, 1),
-                BorderFactory.createEmptyBorder(8, 10, 8, 10)
-        ));
+                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
 
         JLabel hintLabel = new JLabel("Quick-fill demo account:");
         hintLabel.setFont(new Font("SansSerif", Font.PLAIN, 11));
@@ -189,16 +195,19 @@ public class LoginFrame extends JFrame {
     private JPanel buildWelcomeScreen() {
         JPanel wrapper = new JPanel(new GridBagLayout());
         wrapper.setBackground(BG_DARK);
-        wrapper.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
+        wrapper.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(CARD_BG);
-        card.setPreferredSize(new Dimension(440, 380));
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_COLOR, 1),
-                BorderFactory.createEmptyBorder(28, 32, 28, 32)
-        ));
+                BorderFactory.createEmptyBorder(22, 28, 22, 28)));
+
+        Dimension fixedWidth = new Dimension(460, 0);
+        Box.Filler widthStrut = new Box.Filler(fixedWidth, fixedWidth, fixedWidth);
+        widthStrut.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(widthStrut);
 
         welcomeRoleLabel = new JLabel("ROLE");
         welcomeRoleLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -206,26 +215,93 @@ public class LoginFrame extends JFrame {
         welcomeRoleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         welcomeNameLabel = new JLabel("Welcome");
-        welcomeNameLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
+        welcomeNameLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
         welcomeNameLabel.setForeground(TEXT_PRIMARY);
         welcomeNameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         welcomeDetailsLabel = new JLabel();
-        welcomeDetailsLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        welcomeDetailsLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
         welcomeDetailsLabel.setForeground(TEXT_MUTED);
         welcomeDetailsLabel.setVerticalAlignment(SwingConstants.TOP);
         welcomeDetailsLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        profileFullNameField = new JTextField();
+        styleCompactInputField(profileFullNameField);
+        profileEmailField = new JTextField();
+        styleCompactInputField(profileEmailField);
+        profilePhoneField = new JTextField();
+        styleCompactInputField(profilePhoneField);
+
+        roleExtraFieldLabel = createFieldLabel("Role Detail");
+        roleExtraTextField = new JTextField();
+        styleCompactInputField(roleExtraTextField);
+
+        superAdminCheckBox = new JCheckBox("Super Admin");
+        superAdminCheckBox.setBackground(CARD_BG);
+        superAdminCheckBox.setForeground(TEXT_PRIMARY);
+        superAdminCheckBox.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        superAdminCheckBox.setFocusPainted(false);
+        superAdminCheckBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        welcomeStatusLabel = new JLabel(" ");
+        welcomeStatusLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        welcomeStatusLabel.setForeground(COLOR_SUCCESS);
+        welcomeStatusLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton saveJsonButton = createPrimaryButton("Save to JSON");
+        saveJsonButton.addActionListener(e -> handleSaveToJson());
+
+        JButton readJsonButton = createSecondaryButton("Read from JSON");
+        readJsonButton.addActionListener(e -> handleReadFromJson());
+
+        JPanel jsonButtonRow = new JPanel(new GridLayout(1, 2, 10, 0));
+        jsonButtonRow.setBackground(CARD_BG);
+        jsonButtonRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        jsonButtonRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        jsonButtonRow.add(saveJsonButton);
+        jsonButtonRow.add(readJsonButton);
+
+        jsonPreviewArea = new JTextArea(7, 36);
+        jsonPreviewArea.setEditable(false);
+        jsonPreviewArea.setBackground(INPUT_BG);
+        jsonPreviewArea.setForeground(TEXT_PRIMARY);
+        jsonPreviewArea.setCaretColor(TEXT_PRIMARY);
+        jsonPreviewArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        jsonPreviewArea.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+
+        JScrollPane jsonScrollPane = new JScrollPane(jsonPreviewArea);
+        jsonScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
+        jsonScrollPane.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 1));
+        jsonScrollPane.setPreferredSize(new Dimension(460, 145));
+        jsonScrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, 155));
 
         JButton logoutButton = createSecondaryButton("Log Out");
         logoutButton.addActionListener(e -> handleLogout());
 
         card.add(welcomeRoleLabel);
-        card.add(Box.createVerticalStrut(6));
+        card.add(Box.createVerticalStrut(4));
         card.add(welcomeNameLabel);
-        card.add(Box.createVerticalStrut(16));
+        card.add(Box.createVerticalStrut(8));
         card.add(welcomeDetailsLabel);
-        card.add(Box.createVerticalGlue());
-        card.add(Box.createVerticalStrut(20));
+        card.add(Box.createVerticalStrut(12));
+
+        addCompactLabeledField(card, "Full Name", profileFullNameField);
+        addCompactLabeledField(card, "Email", profileEmailField);
+        addCompactLabeledField(card, "Phone", profilePhoneField);
+        card.add(roleExtraFieldLabel);
+        card.add(Box.createVerticalStrut(4));
+        card.add(roleExtraTextField);
+        card.add(superAdminCheckBox);
+        card.add(Box.createVerticalStrut(10));
+
+        card.add(welcomeStatusLabel);
+        card.add(Box.createVerticalStrut(6));
+        card.add(jsonButtonRow);
+        card.add(Box.createVerticalStrut(12));
+        card.add(createFieldLabel("Stored JSON Data"));
+        card.add(Box.createVerticalStrut(4));
+        card.add(jsonScrollPane);
+        card.add(Box.createVerticalStrut(12));
         card.add(logoutButton);
 
         wrapper.add(card);
@@ -240,12 +316,21 @@ public class LoginFrame extends JFrame {
             User user = authService.authenticate(username, password);
             clearStatus();
             showWelcomeFor(user);
+            setWelcomeStatus("User data saved to " + authService.getUserJsonStorage().getFilePath(), false);
         } catch (InvalidUserDataException ex) {
             setStatus(ex.getMessage(), true);
         }
     }
 
     private void showWelcomeFor(User user) {
+        this.activeUser = user;
+        refreshWelcomeDetails(user);
+        populateProfileFields(user);
+        refreshJsonPreview();
+        cardLayout.show(rootCards, CARD_WELCOME);
+    }
+
+    private void refreshWelcomeDetails(User user) {
         welcomeRoleLabel.setText("SIGNED IN AS " + user.getRole());
         welcomeNameLabel.setText("Hello, " + user.getFullName());
 
@@ -264,22 +349,125 @@ public class LoginFrame extends JFrame {
             extraInfo = "";
         }
 
-        String emailText = user.getEmail() != null ? user.getEmail() : "Not provided";
+        String jsonPath = authService.getUserJsonStorage().getFilePath().toString();
         welcomeDetailsLabel.setText("<html>"
-                + "ID: " + escapeHtml(user.getId()) + "<br>"
-                + "Username: " + escapeHtml(user.getUsername()) + "<br>"
-                + "Email: " + escapeHtml(emailText) + "<br>"
-                + "Phone: " + escapeHtml(user.getPhone()) + "<br>"
-                + escapeHtml(extraInfo)
-                + "<br><br><i>Dashboard modules can be plugged in here next.</i>"
+                + "ID: " + escapeHtml(user.getId())
+                + " &nbsp;|&nbsp; Username: " + escapeHtml(user.getUsername())
+                + " &nbsp;|&nbsp; " + escapeHtml(extraInfo) + "<br>"
+                + "JSON File: " + escapeHtml(jsonPath)
                 + "</html>");
+    }
 
-        cardLayout.show(rootCards, CARD_WELCOME);
+    private void populateProfileFields(User user) {
+        profileFullNameField.setText(user.getFullName());
+        profileEmailField.setText(user.getEmail() != null ? user.getEmail() : "");
+        profilePhoneField.setText(user.getPhone());
+
+        if (user instanceof Admin) {
+            roleExtraFieldLabel.setVisible(false);
+            roleExtraTextField.setVisible(false);
+            superAdminCheckBox.setVisible(true);
+            superAdminCheckBox.setSelected(((Admin) user).isSuperAdmin());
+        } else if (user instanceof Staff) {
+            superAdminCheckBox.setVisible(false);
+            roleExtraFieldLabel.setText("Assigned Room ID");
+            roleExtraFieldLabel.setVisible(true);
+            roleExtraTextField.setVisible(true);
+            String roomId = ((Staff) user).getAssignedRoomId();
+            roleExtraTextField.setText(roomId != null ? roomId : "");
+        } else if (user instanceof Player) {
+            superAdminCheckBox.setVisible(false);
+            roleExtraFieldLabel.setText("Add Session ID (optional)");
+            roleExtraFieldLabel.setVisible(true);
+            roleExtraTextField.setVisible(true);
+            roleExtraTextField.setText("");
+        } else {
+            roleExtraFieldLabel.setVisible(false);
+            roleExtraTextField.setVisible(false);
+            superAdminCheckBox.setVisible(false);
+        }
+    }
+
+    private void handleSaveToJson() {
+        if (activeUser == null) {
+            return;
+        }
+        try {
+            activeUser.updateProfile(
+                    profileFullNameField.getText(),
+                    profileEmailField.getText(),
+                    profilePhoneField.getText());
+
+            if (activeUser instanceof Admin) {
+                ((Admin) activeUser).setSuperAdmin(superAdminCheckBox.isSelected());
+            } else if (activeUser instanceof Staff) {
+                String roomId = roleExtraTextField.getText();
+                ((Staff) activeUser).setAssignedRoomId(roomId == null || roomId.isBlank() ? null : roomId.trim());
+            } else if (activeUser instanceof Player) {
+                String newSessionId = roleExtraTextField.getText();
+                if (newSessionId != null && !newSessionId.isBlank()) {
+                    ((Player) activeUser).addSessionToHistory(newSessionId);
+                    roleExtraTextField.setText("");
+                }
+            }
+
+            authService.saveCurrentUserToJson();
+            refreshWelcomeDetails(activeUser);
+            refreshJsonPreview();
+            setWelcomeStatus("Saved updated user data to JSON.", false);
+        } catch (InvalidUserDataException ex) {
+            setWelcomeStatus(ex.getMessage(), true);
+        }
+    }
+
+    private void handleReadFromJson() {
+        if (activeUser == null) {
+            return;
+        }
+        try {
+            User reloaded = authService.reloadCurrentUserFromJson();
+            refreshWelcomeDetails(reloaded);
+            populateProfileFields(reloaded);
+            refreshJsonPreview();
+            setWelcomeStatus("Loaded user data from JSON file.", false);
+        } catch (InvalidUserDataException ex) {
+            setWelcomeStatus(ex.getMessage(), true);
+        }
+    }
+
+    private void refreshJsonPreview() {
+        try {
+            jsonPreviewArea.setText(authService.getUserJsonStorage().readRawJson());
+            jsonPreviewArea.setCaretPosition(0);
+        } catch (InvalidUserDataException ex) {
+            jsonPreviewArea.setText(ex.getMessage());
+        }
+    }
+
+    private void setWelcomeStatus(String message, boolean isError) {
+        welcomeStatusLabel.setForeground(isError ? COLOR_ERROR : COLOR_SUCCESS);
+        welcomeStatusLabel.setText(message);
+    }
+
+    private void addCompactLabeledField(JPanel parent, String labelText, JTextField field) {
+        parent.add(createFieldLabel(labelText));
+        parent.add(Box.createVerticalStrut(3));
+        parent.add(field);
+        parent.add(Box.createVerticalStrut(8));
+    }
+
+    private void styleCompactInputField(JTextField field) {
+        styleInputField(field);
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        field.setPreferredSize(new Dimension(200, 32));
     }
 
     private void handleLogout() {
+        activeUser = null;
+        authService.logout();
         passwordField.setText("");
         clearStatus();
+        welcomeStatusLabel.setText(" ");
         cardLayout.show(rootCards, CARD_LOGIN);
         usernameField.requestFocusInWindow();
     }
@@ -312,7 +500,6 @@ public class LoginFrame extends JFrame {
         styleInputField(regPhone);
         styleInputField(regConfirmPassword);
 
-
         JLabel dialogError = new JLabel(" ");
         dialogError.setFont(new Font("SansSerif", Font.PLAIN, 12));
         dialogError.setForeground(COLOR_ERROR);
@@ -343,8 +530,7 @@ public class LoginFrame extends JFrame {
                         password,
                         regFullName.getText(),
                         regEmail.getText(),
-                        regPhone.getText()
-                );
+                        regPhone.getText());
                 usernameField.setText(created.getUsername());
                 passwordField.setText("");
                 setStatus("Account created for '" + created.getUsername() + "'. You can sign in now.", false);
