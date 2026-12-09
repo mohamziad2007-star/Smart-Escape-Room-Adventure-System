@@ -6,35 +6,11 @@ import model.Player;
 import model.Staff;
 import model.User;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JDialog;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTextField;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import javax.swing.*;
 import javax.swing.border.Border;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridBagLayout;
+import java.awt.*;
 
-/**
- * Main Swing entry window providing the Escape Room login screen and a
- * post-login welcome view ready to expand with role-based dashboards.
- */
+
 public class LoginFrame extends JFrame {
     private static final String CARD_LOGIN = "LOGIN";
     private static final String CARD_WELCOME = "WELCOME";

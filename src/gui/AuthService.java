@@ -9,9 +9,7 @@ import model.User;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * In-memory authentication and player registration service for the Swing UI.
- */
+
 public class AuthService {
     private final Map<String, User> usersByUsername = new LinkedHashMap<>();
     private int nextPlayerNumber = 100;
