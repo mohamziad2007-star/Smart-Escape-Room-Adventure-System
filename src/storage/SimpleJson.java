@@ -402,6 +402,7 @@ public final class SimpleJson {
                 throw new InvalidUserDataException("Expected '" + expected + "' at position " + pos + ".");
             }
             pos++;
+
         }
     }
 }
