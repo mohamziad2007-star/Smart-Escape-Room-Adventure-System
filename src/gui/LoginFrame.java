@@ -505,12 +505,12 @@ public class LoginFrame extends JFrame {
         dialogError.setForeground(COLOR_ERROR);
         dialogError.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        addLabeledField(content, "Username *", regUsername);
-        addLabeledField(content, "Full Name *", regFullName);
-        addLabeledField(content, "Email (optional)", regEmail);
-        addLabeledField(content, "Phone *", regPhone);
-        addLabeledField(content, "Password *", regPassword);
-        addLabeledField(content, "Confirm Password *", regConfirmPassword);
+        addLabeledField(content, "Username", regUsername);
+        addLabeledField(content, "Full Name", regFullName);
+        addLabeledField(content, "Email", regEmail);
+        addLabeledField(content, "Phone", regPhone);
+        addLabeledField(content, "Password", regPassword);
+        addLabeledField(content, "Confirm Password", regConfirmPassword);
 
         JCheckBox showPasswordCheck = createShowPasswordCheckBox(regPassword, regConfirmPassword);
         content.add(showPasswordCheck);
@@ -524,6 +524,7 @@ public class LoginFrame extends JFrame {
                 dialogError.setText("Passwords do not match.");
                 return;
             }
+
             try {
                 Player created = authService.registerPlayer(
                         regUsername.getText(),
