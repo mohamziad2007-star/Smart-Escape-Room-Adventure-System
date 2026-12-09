@@ -311,7 +311,6 @@ public class LoginFrame extends JFrame {
         JTextField regUsername = new JTextField();
         JPasswordField regPassword = new JPasswordField();
         JTextField regFullName = new JTextField();
-        JTextField regFullName = new JTextField();
         JTextField regEmail = new JTextField();
         JTextField regPhone = new JTextField();
         JTextField regConfirmPassword = new JPasswordField();
