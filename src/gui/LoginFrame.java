@@ -33,7 +33,6 @@ public class LoginFrame extends JFrame {
 
     private JTextField usernameField;
     private JPasswordField passwordField;
-    private char defaultEchoChar;
     private JLabel statusLabel;
     private JButton signInButton;
 
@@ -99,17 +98,8 @@ public class LoginFrame extends JFrame {
 
         passwordField = new JPasswordField();
         styleInputField(passwordField);
-        defaultEchoChar = passwordField.getEchoChar();
 
-        JCheckBox showPasswordCheck = new JCheckBox("Show password");
-        showPasswordCheck.setBackground(CARD_BG);
-        showPasswordCheck.setForeground(TEXT_MUTED);
-        showPasswordCheck.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        showPasswordCheck.setFocusPainted(false);
-        showPasswordCheck.setAlignmentX(Component.LEFT_ALIGNMENT);
-        showPasswordCheck.addActionListener(e ->
-                passwordField.setEchoChar(showPasswordCheck.isSelected() ? (char) 0 : defaultEchoChar)
-        );
+        JCheckBox showPasswordCheck = createShowPasswordCheckBox(passwordField);
 
         statusLabel = new JLabel(" ");
         statusLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
@@ -313,8 +303,7 @@ public class LoginFrame extends JFrame {
         JTextField regFullName = new JTextField();
         JTextField regEmail = new JTextField();
         JTextField regPhone = new JTextField();
-        JTextField regConfirmPassword = new JPasswordField();
-        defaultEchoChar = passwordField.getEchoChar();
+        JPasswordField regConfirmPassword = new JPasswordField();
 
         styleInputField(regUsername);
         styleInputField(regPassword);
@@ -329,29 +318,29 @@ public class LoginFrame extends JFrame {
         dialogError.setForeground(COLOR_ERROR);
         dialogError.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        addLabeledField(content, "Username", regUsername);
-        addLabeledField(content, "Full Name", regFullName);
-        addLabeledField(content, "Email", regEmail);
-        addLabeledField(content, "Phone", regPhone);
-        addLabeledField(content, "password", regPassword);
-        addLabeledField(content, "Confirm password", regConfirmPassword);
+        addLabeledField(content, "Username *", regUsername);
+        addLabeledField(content, "Full Name *", regFullName);
+        addLabeledField(content, "Email (optional)", regEmail);
+        addLabeledField(content, "Phone *", regPhone);
+        addLabeledField(content, "Password *", regPassword);
+        addLabeledField(content, "Confirm Password *", regConfirmPassword);
 
-        JCheckBox showPasswordCheck = new JCheckBox("Show password");
-        showPasswordCheck.setBackground(CARD_BG);
-        showPasswordCheck.setForeground(TEXT_MUTED);
-        showPasswordCheck.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        showPasswordCheck.setFocusPainted(false);
-        showPasswordCheck.setAlignmentX(Component.LEFT_ALIGNMENT);
-        showPasswordCheck.addActionListener(e ->
-                passwordField.setEchoChar(showPasswordCheck.isSelected() ? (char) 0 : defaultEchoChar)
-        );
+        JCheckBox showPasswordCheck = createShowPasswordCheckBox(regPassword, regConfirmPassword);
+        content.add(showPasswordCheck);
+        content.add(Box.createVerticalStrut(10));
 
         JButton createBtn = createPrimaryButton("Register");
         createBtn.addActionListener(e -> {
+            String password = new String(regPassword.getPassword());
+            String confirmPassword = new String(regConfirmPassword.getPassword());
+            if (!password.equals(confirmPassword)) {
+                dialogError.setText("Passwords do not match.");
+                return;
+            }
             try {
                 Player created = authService.registerPlayer(
                         regUsername.getText(),
-                        new String(regPassword.getPassword()),
+                        password,
                         regFullName.getText(),
                         regEmail.getText(),
                         regPhone.getText()
@@ -380,6 +369,26 @@ public class LoginFrame extends JFrame {
         parent.add(Box.createVerticalStrut(4));
         parent.add(field);
         parent.add(Box.createVerticalStrut(10));
+    }
+
+    private JCheckBox createShowPasswordCheckBox(JPasswordField... targetFields) {
+        char[] defaultEchoChars = new char[targetFields.length];
+        for (int i = 0; i < targetFields.length; i++) {
+            defaultEchoChars[i] = targetFields[i].getEchoChar();
+        }
+        JCheckBox checkBox = new JCheckBox("Show password");
+        checkBox.setBackground(CARD_BG);
+        checkBox.setForeground(TEXT_MUTED);
+        checkBox.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        checkBox.setFocusPainted(false);
+        checkBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+        checkBox.addActionListener(e -> {
+            boolean show = checkBox.isSelected();
+            for (int i = 0; i < targetFields.length; i++) {
+                targetFields[i].setEchoChar(show ? (char) 0 : defaultEchoChars[i]);
+            }
+        });
+        return checkBox;
     }
 
     private JLabel createFieldLabel(String text) {
