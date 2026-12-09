@@ -45,6 +45,7 @@ public class LoginFrame extends JFrame {
     private JTextField roleExtraTextField;
     private JCheckBox superAdminCheckBox;
     private JLabel welcomeStatusLabel;
+    //JSON
     private JTextArea jsonPreviewArea;
     private User activeUser;
 
@@ -78,7 +79,7 @@ public class LoginFrame extends JFrame {
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(CARD_BG);
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_COLOR, 1),
+                BorderFactory.createLineBorder(BORDER_COLOR, 5),
                 BorderFactory.createEmptyBorder(28, 32, 28, 32)));
         Dimension fixedWidth = new Dimension(360, 0);
         Box.Filler widthStrut = new Box.Filler(fixedWidth, fixedWidth, fixedWidth);
@@ -309,8 +310,8 @@ public class LoginFrame extends JFrame {
     }
 
     private void handleSignIn() {
-        String username = usernameField.getText();
-        String password = new String(passwordField.getPassword());
+        String username = usernameField.getText(); //JTextfield
+        String password = new String(passwordField.getPassword());//JPasswordField
 
         try {
             User user = authService.authenticate(username, password);
@@ -569,6 +570,7 @@ public class LoginFrame extends JFrame {
         checkBox.setFont(new Font("SansSerif", Font.PLAIN, 12));
         checkBox.setFocusPainted(false);
         checkBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         checkBox.addActionListener(e -> {
             boolean show = checkBox.isSelected();
             for (int i = 0; i < targetFields.length; i++) {

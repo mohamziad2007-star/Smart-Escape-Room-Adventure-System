@@ -2,11 +2,7 @@ package storage;
 
 import exceptions.InvalidUserDataException;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public final class SimpleJson {
 
@@ -23,11 +19,7 @@ public final class SimpleJson {
         return sb.toString();
     }
 
-    /**
-     * Parses a JSON string that represents a JSON object into an insertion-ordered
-     * map.
-     */
-    @SuppressWarnings("unchecked")
+
     public static Map<String, Object> parseObject(String json) {
         Object parsed = parse(json);
         if (!(parsed instanceof Map<?, ?>)) {
@@ -36,9 +28,6 @@ public final class SimpleJson {
         return (Map<String, Object>) parsed;
     }
 
-    /**
-     * Parses any valid JSON value.
-     */
     public static Object parse(String json) {
         if (json == null || json.trim().isEmpty()) {
             throw new InvalidUserDataException("JSON content must not be blank.");

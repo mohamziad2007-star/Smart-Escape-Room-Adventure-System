@@ -9,17 +9,10 @@ import model.User;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+
 
 public class UserJsonStorage {
     public static final Path DEFAULT_FILE_PATH = Paths.get("data", "current_user.json");
@@ -62,15 +55,16 @@ public class UserJsonStorage {
             throw new InvalidUserDataException("User must not be null.");
         }
 
-        String now = LocalDateTime.now().toString();
-        String signedInAt = now;
+        String signedInAt = LocalDateTime.now().toString();
         Map<String, Object> customFields = new LinkedHashMap<>();
 
         if (!freshSignIn && exists()) {
             Map<String, Object> existing = readData();
             String existingUsername = asString(existing.get("username"));
+
             if (existingUsername != null && existingUsername.equalsIgnoreCase(user.getUsername())) {
                 String existingSignedInAt = asString(existing.get("signedInAt"));
+
                 if (existingSignedInAt != null && !existingSignedInAt.isBlank()) {
                     signedInAt = existingSignedInAt;
                 }
@@ -90,7 +84,7 @@ public class UserJsonStorage {
         payload.put("email", user.getEmail());
         payload.put("phone", user.getPhone());
         payload.put("signedInAt", signedInAt);
-        payload.put("updatedAt", now);
+        payload.put("updatedAt", LocalDateTime.now().toString());
 
         if (user instanceof Admin) {
             payload.put("superAdmin", ((Admin) user).isSuperAdmin());
@@ -103,6 +97,7 @@ public class UserJsonStorage {
         payload.putAll(customFields);
         writeData(payload);
     }
+    //JSON
 
     public Map<String, Object> readData() {
         return SimpleJson.parseObject(readRawJson());
@@ -236,7 +231,7 @@ public class UserJsonStorage {
         }
         return false;
     }
-
+    //Team functionality
     private static List<String> asStringList(Object value) {
         List<String> result = new ArrayList<>();
         if (value instanceof List<?>) {
