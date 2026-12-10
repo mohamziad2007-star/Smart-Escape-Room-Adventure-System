@@ -5,7 +5,7 @@ import java.awt.event.*;
 
 public class Main_game_card_layout extends JFrame {
 
-
+//.
         private static final Color BG_DARK = new Color(15, 23, 42);
         private static final Color CARD_BG = new Color(30, 41, 59);
         private static final Color INPUT_BG = new Color(15, 23, 42);
