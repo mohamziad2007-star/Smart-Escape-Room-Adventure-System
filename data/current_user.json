@@ -1,0 +1,11 @@
+{
+  "id": "P-001",
+  "username": "player",
+  "role": "PLAYER",
+  "fullName": "Alex Mercer",
+  "email": "alex@escaperoom.com",
+  "phone": "01000000003",
+  "signedInAt": "2026-12-10T22:01:11.919610800",
+  "updatedAt": "2026-12-10T22:01:22.868902700",
+  "sessionHistory": []
+}
