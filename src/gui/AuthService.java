@@ -7,7 +7,10 @@ import model.Staff;
 import model.User;
 import storage.UserJsonStorage;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 
@@ -42,6 +45,26 @@ public class AuthService {
                 "P-001", "player", "player123",
                 "Alex Mercer", "alex@escaperoom.com", "01000000003"
         ));
+        registerUser(new Player(
+                "P-002", "elena", "elena123",
+                "Elena Vance", "elena@escaperoom.com", "01000000004"
+        ));
+        registerUser(new Player(
+                "P-003", "marcus", "marcus123",
+                "Marcus Chen", "marcus@escaperoom.com", "01000000005"
+        ));
+        registerUser(new Player(
+                "P-004", "nadia", "nadia123",
+                "Nadia Sterling", "nadia@escaperoom.com", "01000000006"
+        ));
+        registerUser(new Player(
+                "P-005", "liam", "liam123",
+                "Liam Cross", "liam@escaperoom.com", "01000000007"
+        ));
+        registerUser(new Player(
+                "P-006", "aria", "aria123",
+                "Aria Vance", "aria@escaperoom.com", "01000000008"
+        ));
     }
 
     public void registerUser(User user) {
@@ -70,21 +93,67 @@ public class AuthService {
         return player;
     }
 
-    public User authenticate(String username, String password) {
-        if (username == null || username.trim().isEmpty()) {
-            throw new InvalidUserDataException("Please enter your username.");
+    public User authenticate(String usernameOrId, String password) {
+        if (usernameOrId == null || usernameOrId.trim().isEmpty()) {
+            throw new InvalidUserDataException("Please enter your username or user ID.");
         }
         if (password == null || password.isEmpty()) {
             throw new InvalidUserDataException("Please enter your password.");
         }
 
-        User user = usersByUsername.get(normalizeUsername(username));
+        String trimmed = usernameOrId.trim();
+        User user = usersByUsername.get(normalizeUsername(trimmed));
+        if (user == null) {
+            user = findUserById(trimmed);
+        }
         if (user == null || !user.checkPassword(password)) {
-            throw new InvalidUserDataException("Invalid username or password.");
+            throw new InvalidUserDataException("Invalid username/ID or password.");
         }
         this.currentUser = user;
         userJsonStorage.saveSignedInUser(user);
         return user;
+    }
+
+    public User findUserById(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            return null;
+        }
+        String target = id.trim();
+        for (User user : usersByUsername.values()) {
+            if (user.getId().equalsIgnoreCase(target)) {
+                return user;
+            }
+        }
+        return null;
+    }
+
+    public List<User> getAllUsers() {
+        return Collections.unmodifiableList(new ArrayList<>(usersByUsername.values()));
+    }
+
+    public List<Player> getAllPlayers() {
+        List<Player> players = new ArrayList<>();
+        for (User user : usersByUsername.values()) {
+            if (user instanceof Player) {
+                players.add((Player) user);
+            }
+        }
+        return Collections.unmodifiableList(players);
+    }
+
+    public void deleteUser(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            throw new InvalidUserDataException("Username must not be blank.");
+        }
+        String key = normalizeUsername(username);
+        User target = usersByUsername.get(key);
+        if (target == null) {
+            throw new InvalidUserDataException("User '" + username + "' not found.");
+        }
+        if (currentUser != null && currentUser.getUsername().equalsIgnoreCase(target.getUsername())) {
+            throw new InvalidUserDataException("You cannot delete the currently signed-in account.");
+        }
+        usersByUsername.remove(key);
     }
 
     public User getCurrentUser() {
