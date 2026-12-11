@@ -25,11 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Shared GUI state registry coordinating existing backend domain objects
- * ({@link Room}, {@link Puzzle}, {@link Team}, {@link Booking}, {@link GameSession},
- * {@link PuzzleProgress}, and {@link AuthService}).
- */
+
 public class EscapeRoomContext {
 
     public static final class SessionRecord {

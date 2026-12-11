@@ -15,10 +15,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
-/**
- * Team Management screen: create teams, add/remove players while enforcing
- * {@link Team#isFull()} and maximum team size rules, and inspect team rosters.
- */
+
 public class TeamsPanel extends JPanel {
     private final EscapeRoomContext context;
 

@@ -12,9 +12,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
 
-/**
- * Centralized dark-gaming visual identity and Swing styling utilities.
- */
+
 public final class AppTheme {
     public static final Color BG_PRIMARY = new Color(0x10, 0x11, 0x16); // #101116
     public static final Color BG_SECONDARY = new Color(0x19, 0x1B, 0x23); // #191B23

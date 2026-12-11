@@ -1,6 +1,7 @@
 package gui;
 
 import exceptions.InvalidUserDataException;
+import gui.state.EscapeRoomContext;
 import model.Admin;
 import model.Player;
 import model.Staff;
@@ -48,6 +49,10 @@ public class LoginFrame extends JFrame {
     //JSON
     private JTextArea jsonPreviewArea;
     private User activeUser;
+
+    // Main application (created lazily on first successful sign-in, then reused)
+    private EscapeRoomContext context;
+    private MainFrame mainFrame;
 
     public LoginFrame(AuthService authService) {
         super("Smart Escape Room - Sign In");
@@ -314,13 +319,37 @@ public class LoginFrame extends JFrame {
         String password = new String(passwordField.getPassword());//JPasswordField
 
         try {
-            User user = authService.authenticate(username, password);
+            authService.authenticate(username, password);
             clearStatus();
-            showWelcomeFor(user);
-            setWelcomeStatus("User data saved to " + authService.getUserJsonStorage().getFilePath(), false);
+            openMainApp();
         } catch (InvalidUserDataException ex) {
             setStatus(ex.getMessage(), true);
         }
+    }
+
+    private void openMainApp() {
+        if (context == null) {
+            context = new EscapeRoomContext(authService);
+        }
+        if (mainFrame == null) {
+            mainFrame = new MainFrame(context, this::returnToLogin);
+        }
+        passwordField.setText("");
+        mainFrame.onUserSignedIn();
+        mainFrame.setVisible(true);
+        setVisible(false);
+    }
+
+    private void returnToLogin() {
+        authService.logout();
+        if (mainFrame != null) {
+            mainFrame.setVisible(false);
+        }
+        passwordField.setText("");
+        clearStatus();
+        cardLayout.show(rootCards, CARD_LOGIN);
+        setVisible(true);
+        usernameField.requestFocusInWindow();
     }
 
     private void showWelcomeFor(User user) {
