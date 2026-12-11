@@ -30,10 +30,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Main application window: sidebar navigation + one card per screen.
- * Wires every panel together (booking from Rooms, launching games from Sessions/Dashboard, etc.).
- */
 public class MainFrame extends JFrame {
 
     private enum Page {
@@ -121,7 +117,7 @@ public class MainFrame extends JFrame {
         setContentPane(root);
     }
 
-    // ------------------------------------------------------------------ sidebar
+
 
     private JPanel buildSidebar() {
         JPanel side = new JPanel(new BorderLayout());
@@ -230,7 +226,7 @@ public class MainFrame extends JFrame {
         btn.setForeground(selected ? AppTheme.ACCENT_CYAN : AppTheme.TEXT_SECONDARY);
     }
 
-    // --------------------------------------------------------------- navigation
+
 
     private void showPage(Page page) {
         currentPage = page;
@@ -243,7 +239,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    /** Called by the login screen every time somebody signs in. */
+
     public void onUserSignedIn() {
         User user = context.getAuthService().getCurrentUser();
         Role role = user != null ? user.getRole() : Role.PLAYER;
@@ -267,7 +263,7 @@ public class MainFrame extends JFrame {
         }
     }
 
-    // ---------------------------------------------------------- cross-panel flow
+
 
     private void bookRoom(Room room) {
         showPage(Page.SESSIONS);
